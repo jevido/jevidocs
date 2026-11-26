@@ -304,6 +304,14 @@ The server emits final HTML; clients only style it and attach behaviour.
   `<div class="fd-accordions"><details class="fd-accordion"><summary>Title</summary><div class="fd-accordion-body">…</div></details></div>`
 - Files:
   `<div class="fd-files"><details class="fd-folder" open><summary>app</summary><div class="fd-folder-body"><div class="fd-file">main.go</div></div></details></div>`
+- Stats: `<div class="fd-stats" data-type="…">` (`data-type` only for the one-box banner) holding `<div class="fd-stat"><div class="fd-stat-label">…</div><div class="fd-stat-value">…</div></div>`
+- Progress:
+  `<div class="fd-progress" data-type="…"><div class="fd-progress-head"><span class="fd-progress-label">…</span><span class="fd-progress-value">120 / 500 · 24%</span></div><div class="fd-progress-bar" role="progressbar" aria-valuenow="120" …><div class="fd-progress-fill" style="width:24.00%"></div></div><div class="fd-progress-ticks"><span>0</span>…</div><div class="fd-progress-caption">…</div></div>`
+  (no `aria-valuenow` and a `—` when the value is not counted yet; ticks and caption only when given)
+- Inline, anywhere in a line or table cell: `<span class="fd-badge" data-type="success|info|warn|error|idea|neutral">…</span>`,
+  `<span class="fd-placeholder">…</span>`, and
+  `<span class="fd-countdown" data-to="2027-01-01" data-unit="days|weeks|both"><time datetime="2027-01-01">2027-01-01</time></span>`,
+  whose text a client replaces with the time left (an invalid date gets `data-invalid` and no `data-to`)
 - Tables: plain `<table>`; task lists, strikethrough, autolinks per GFM.
 
 ## MCP

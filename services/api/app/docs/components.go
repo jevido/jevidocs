@@ -2,7 +2,9 @@ package docs
 
 import (
 	"html"
+	"math"
 	"regexp"
+	"strconv"
 	"strings"
 )
 
@@ -19,7 +21,7 @@ import (
 // Markdown between the tags. Every emitted line starts with a block-level tag
 // (div, details, figure), which is what keeps that rule working.
 
-var componentNames = "Callout|Cards|Card|Tabs|Tab|Steps|Step|Accordions|Accordion|Files|Folder|File"
+var componentNames = "Callout|Cards|Card|Tabs|Tab|Steps|Step|Accordions|Accordion|Files|Folder|File|Progress|Stats|Stat"
 
 var (
 	// <Name attrs> or <Name attrs/> alone on a line.
@@ -175,6 +177,12 @@ func expandComponents(src string) string {
 			case name == "File":
 				emit(`<div class="fd-file">`+a.get("name")+`</div>`, true)
 				continue
+			case self && name == "Progress":
+				emit(renderProgress(a)+`</div>`, true)
+				continue
+			case self && name == "Stat":
+				emit(renderStat(a), true)
+				continue
 			case self:
 				f := &frame{name: name}
 				emit(openHTML(name, a, f, parent)+closeHTML(name), true)
@@ -312,6 +320,17 @@ func openHTML(name string, a attrs, f, parent *frame) string {
 		return s + `><summary>` + a.get("title") + `</summary><div class="fd-accordion-body">`
 	case "Files":
 		return `<div class="fd-files">`
+	case "Progress":
+		// Its body, if any, is a caption under the bar.
+		return renderProgress(a) + `<div class="fd-progress-caption">`
+	case "Stats":
+		s := `<div class="fd-stats"`
+		if a["type"] != "" {
+			s += ` data-type="` + badgeType(a["type"]) + `"`
+		}
+		return s + `>`
+	case "Stat":
+		return `<div class="fd-stat"><div class="fd-stat-label">` + a.get("label") + `</div><div class="fd-stat-value">`
 	case "Folder":
 		s := `<details class="fd-folder"`
 		if a.truthy("defaultOpen") {
@@ -331,6 +350,8 @@ func closeHTML(name string) string {
 		return `</div></div>`
 	case "Folder":
 		return `</div></details>`
+	case "Progress", "Stat":
+		return `</div></div>`
 	}
 	return `</div>`
 }
@@ -346,4 +367,85 @@ func renderCard(a attrs) string {
 	}
 	// Wrapped so the line starts with a block tag (see the package comment).
 	return `<div class="fd-card-slot">` + s + end + `</div>`
+}
+
+// renderProgress draws a bar toward a target, e.g. clubs live out of 500:
+//
+//	<Progress value="120" max="500" label="Clubs live" ticks="5" unit="clubs" />
+//
+// An empty or non-numeric value is "not counted yet": an empty bar and a
+// dash, never a made-up zero. It returns the outer div still open; the
+// caller closes it (see openHTML and closeHTML).
+func renderProgress(a attrs) string {
+	maxV, okMax := parseNumber(a["max"])
+	if !okMax || maxV <= 0 {
+		maxV = 100
+	}
+	val, okVal := parseNumber(a["value"])
+	pct := 0.0
+	if okVal {
+		pct = math.Max(0, math.Min(100, val/maxV*100))
+	}
+	t := ""
+	if a["type"] != "" {
+		t = ` data-type="` + badgeType(a["type"]) + `"`
+	}
+	unit := ""
+	if a["unit"] != "" {
+		unit = " " + a.get("unit")
+	}
+	shown := "—"
+	if okVal {
+		shown = formatNumber(val)
+	}
+	var b strings.Builder
+	b.WriteString(`<div class="fd-progress"` + t + `><div class="fd-progress-head">`)
+	b.WriteString(`<span class="fd-progress-label">` + a.get("label") + `</span>`)
+	b.WriteString(`<span class="fd-progress-value">` + shown + ` / ` + formatNumber(maxV) + unit)
+	if okVal {
+		b.WriteString(` · ` + strconv.Itoa(int(math.Round(pct))) + `%`)
+	}
+	b.WriteString(`</span></div>`)
+	b.WriteString(`<div class="fd-progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="` + formatNumber(maxV) + `"`)
+	if okVal {
+		b.WriteString(` aria-valuenow="` + formatNumber(val) + `"`)
+	}
+	if a["label"] != "" {
+		b.WriteString(` aria-label="` + a.get("label") + `"`)
+	}
+	b.WriteString(`><div class="fd-progress-fill" style="width:` + strconv.FormatFloat(pct, 'f', 2, 64) + `%"></div></div>`)
+	if n, err := strconv.Atoi(a["ticks"]); err == nil && n > 0 && n <= 20 {
+		b.WriteString(`<div class="fd-progress-ticks" aria-hidden="true">`)
+		for i := 0; i <= n; i++ {
+			b.WriteString(`<span>` + formatNumber(maxV*float64(i)/float64(n)) + `</span>`)
+		}
+		b.WriteString(`</div>`)
+	}
+	return b.String()
+}
+
+// renderStat is a self-closing <Stat label="…" value="…" />, or with
+// countdown="YYYY-MM-DD" the time left until that date.
+func renderStat(a attrs) string {
+	value := a.get("value")
+	if a["countdown"] != "" {
+		value = countdownHTML(attrs{"to": a["countdown"], "unit": a["unit"]})
+	}
+	return `<div class="fd-stat"><div class="fd-stat-label">` + a.get("label") + `</div><div class="fd-stat-value">` + value + `</div></div>`
+}
+
+func parseNumber(s string) (float64, bool) {
+	s = strings.TrimSpace(strings.ReplaceAll(s, "_", ""))
+	if s == "" {
+		return 0, false
+	}
+	f, err := strconv.ParseFloat(s, 64)
+	return f, err == nil && !math.IsNaN(f) && !math.IsInf(f, 0)
+}
+
+func formatNumber(f float64) string {
+	if f == math.Trunc(f) {
+		return strconv.FormatFloat(f, 'f', 0, 64)
+	}
+	return strconv.FormatFloat(f, 'f', -1, 64)
 }

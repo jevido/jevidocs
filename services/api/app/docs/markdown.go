@@ -28,7 +28,7 @@ import (
 // RenderVersion changes whenever the output of Render (or of openapi.Build,
 // for OpenAPI pages) changes for the same input. Stored pages from an older
 // version are re-rendered on start.
-const RenderVersion = 3
+const RenderVersion = 4
 
 // TocItem is one heading in a page's table of contents.
 type TocItem struct {
@@ -124,7 +124,7 @@ var md = goldmark.New(
 // Render converts a page body (without front matter) to HTML and extracts
 // its table of contents and search sections.
 func Render(body string) (Rendered, error) {
-	src := []byte(expandComponents(body))
+	src := []byte(expandInline(expandComponents(body)))
 	ctx := parser.NewContext(parser.WithIDs(newSlugIDs()))
 	doc := md.Parser().Parse(text.NewReader(src), parser.WithContext(ctx))
 
