@@ -286,6 +286,125 @@
 .prose .fd-card-desc > :first-child { margin-top: 0; }
 .prose .fd-card-desc > :last-child { margin-bottom: 0; }
 
+/* ---- badges, placeholders, countdowns (inline) -------------------------- */
+.prose .fd-badge {
+  --c: var(--muted-fg);
+  display: inline-flex;
+  align-items: center;
+  padding: 0.05rem 0.55rem;
+  border-radius: 999px;
+  background: color-mix(in oklab, var(--c) 14%, transparent);
+  color: color-mix(in oklab, var(--c) 82%, var(--fg));
+  font-size: 0.78rem;
+  font-weight: 600;
+  line-height: 1.6;
+  white-space: nowrap;
+  vertical-align: 0.05em;
+}
+.prose .fd-badge[data-type='success'] { --c: var(--success); }
+.prose .fd-badge[data-type='info'] { --c: var(--info); }
+.prose .fd-badge[data-type='warn'] { --c: var(--warn); }
+.prose .fd-badge[data-type='error'] { --c: var(--error); }
+.prose .fd-badge[data-type='idea'] { --c: var(--idea); }
+.prose .fd-badge strong { color: inherit; }
+.prose .fd-placeholder {
+  padding: 0 0.3rem;
+  border-radius: 0.3rem;
+  background: color-mix(in oklab, var(--brand) 12%, transparent);
+  color: color-mix(in oklab, var(--brand) 75%, var(--fg));
+  font-size: 0.95em;
+}
+.prose .fd-placeholder::before { content: '['; opacity: 0.6; }
+.prose .fd-placeholder::after { content: ']'; opacity: 0.6; }
+.prose .fd-countdown { font-variant-numeric: tabular-nums; }
+
+/* ---- stats --------------------------------------------------------------- */
+.prose .fd-stats {
+  --c: var(--brand);
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 10rem), 1fr));
+  gap: 0.75rem;
+  margin: 1.5em 0;
+}
+.prose .fd-stats[data-type] {
+  gap: 0.5rem 1.75rem;
+  padding: 0.9rem 1.1rem;
+  border: 1px solid color-mix(in oklab, var(--c) 45%, var(--border));
+  border-radius: 0.75rem;
+  background: color-mix(in oklab, var(--c) 8%, var(--card));
+}
+.prose .fd-stats[data-type='success'] { --c: var(--success); }
+.prose .fd-stats[data-type='info'] { --c: var(--info); }
+.prose .fd-stats[data-type='warn'] { --c: var(--warn); }
+.prose .fd-stats[data-type='error'] { --c: var(--error); }
+.prose .fd-stats[data-type='idea'] { --c: var(--idea); }
+.prose .fd-stats:not([data-type]) .fd-stat {
+  padding: 0.85rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 0.75rem;
+  background: var(--card);
+}
+.prose .fd-stat { min-width: 0; }
+.prose .fd-stat-label {
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: color-mix(in oklab, var(--c) 70%, var(--muted-fg));
+}
+.prose .fd-stat-value {
+  color: var(--fg);
+  font-size: 1.3rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  line-height: 1.3;
+  font-variant-numeric: tabular-nums;
+}
+.prose .fd-stat-value > * { margin: 0; }
+
+/* ---- progress ------------------------------------------------------------ */
+.prose .fd-progress { --c: var(--brand); margin: 1.5em 0; }
+.prose .fd-progress[data-type='success'] { --c: var(--success); }
+.prose .fd-progress[data-type='info'] { --c: var(--info); }
+.prose .fd-progress[data-type='warn'] { --c: var(--warn); }
+.prose .fd-progress[data-type='error'] { --c: var(--error); }
+.prose .fd-progress[data-type='idea'] { --c: var(--idea); }
+.prose .fd-progress-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 1rem;
+  margin-bottom: 0.4rem;
+  font-size: 0.9rem;
+}
+.prose .fd-progress-label { color: var(--fg); font-weight: 600; }
+.prose .fd-progress-value { color: var(--muted-fg); font-variant-numeric: tabular-nums; }
+.prose .fd-progress-bar {
+  height: 0.75rem;
+  border: 1px solid var(--border);
+  border-radius: 999px;
+  background: var(--card);
+  overflow: hidden;
+}
+.prose .fd-progress-fill {
+  height: 100%;
+  border-radius: 999px;
+  background: var(--c);
+  transition: width 0.6s ease;
+}
+.prose .fd-progress-ticks {
+  display: flex;
+  justify-content: space-between;
+  margin-top: 0.3rem;
+  font-family: var(--font-mono, ui-monospace, monospace);
+  font-size: 0.7rem;
+  color: var(--muted-fg);
+  font-variant-numeric: tabular-nums;
+}
+.prose .fd-progress-caption { margin-top: 0.4rem; font-size: 0.85rem; color: var(--muted-fg); }
+.prose .fd-progress-caption > * { margin: 0; }
+@media (prefers-reduced-motion: reduce) { .prose .fd-progress-fill { transition: none; } }
+
 /* ---- tabs ---------------------------------------------------------------- */
 .prose .fd-tabs {
   margin: 1.5em 0;

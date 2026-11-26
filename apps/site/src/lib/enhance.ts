@@ -53,8 +53,42 @@ export function showToast(text: string) {
   toastTimer = setTimeout(() => delete el!.dataset.show, 1600)
 }
 
+// Countdowns arrive as the target date (see services/api/README.md); show the
+// time left instead, in the page's language. Run on every enhance, so a page
+// kept open across midnight is right again on the next navigation.
+export function fillCountdowns(root: HTMLElement) {
+  const lang = root.closest<HTMLElement>('[lang]')?.lang || document.documentElement.lang || undefined
+  const today = new Date()
+  today.setHours(0, 0, 0, 0)
+  for (const el of root.querySelectorAll<HTMLElement>('.fd-countdown[data-to]')) {
+    const [y, m, d] = (el.dataset.to ?? '').split('-').map(Number)
+    if (!y || !m || !d) continue
+    const target = new Date(y, m - 1, d)
+    const days = Math.round((target.getTime() - today.getTime()) / 86_400_000)
+    const unit = (n: number, u: 'day' | 'week') =>
+      new Intl.NumberFormat(lang, { style: 'unit', unit: u, unitDisplay: 'long' }).format(n)
+    let text: string
+    if (days <= 0) {
+      text = new Intl.RelativeTimeFormat(lang, { numeric: 'auto' }).format(days, 'day')
+    } else if (el.dataset.unit === 'weeks') {
+      text = unit(Math.round(days / 7), 'week')
+    } else if (el.dataset.unit === 'both') {
+      text = `${unit(days, 'day')} · ${unit(Math.floor(days / 7), 'week')}`
+    } else {
+      text = unit(days, 'day')
+    }
+    const time = document.createElement('time')
+    time.dateTime = el.dataset.to ?? ''
+    time.title = new Intl.DateTimeFormat(lang, { dateStyle: 'long' }).format(target)
+    time.textContent = text
+    el.replaceChildren(time)
+    el.toggleAttribute('data-past', days < 0)
+  }
+}
+
 export function enhance(root: HTMLElement) {
   markExternal(root)
+  fillCountdowns(root)
   for (const fig of root.querySelectorAll<HTMLElement>('.fd-codeblock')) {
     if (fig.querySelector(':scope > .fd-copy')) continue
     const btn = document.createElement('button')

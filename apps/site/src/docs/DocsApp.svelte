@@ -335,7 +335,7 @@
           {/key}
         {:else}
           <!-- svelte-ignore a11y_click_events_have_key_events, a11y_no_static_element_interactions -->
-          <div class="prose" bind:this={content} onclick={onContentClick} onkeydown={onContentKeydown}>
+          <div class="prose" lang={(!page.fallback && route.locale) || project?.default_locale || undefined} bind:this={content} onclick={onContentClick} onkeydown={onContentKeydown}>
             {@html page.html}
           </div>
         {/if}
