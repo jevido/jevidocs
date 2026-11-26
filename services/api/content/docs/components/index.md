@@ -5,7 +5,8 @@ position: 20
 ---
 
 jevidocs understands the most used fumadocs UI components. They are written
-with JSX-style tags on their own lines and expanded to HTML on the server, so
+with JSX-style tags on their own lines (Badge, Placeholder and Countdown also
+inside a line) and expanded to HTML on the server, so
 every client (the reader, the admin preview, `llms-full.txt` consumers) sees
 the same result.
 
@@ -17,6 +18,9 @@ the same result.
 <Card title="Accordion" href="/docs/components/accordion" description="Collapsible questions and details." />
 <Card title="Files" href="/docs/components/files" description="A file tree." />
 <Card title="Code blocks" href="/docs/components/code-blocks" description="Highlighted code with titles and copy buttons." />
+<Card title="Badge" href="/docs/components/badge" description="Coloured status labels and placeholders, inside a line." />
+<Card title="Progress" href="/docs/components/progress" description="A bar toward a target." />
+<Card title="Stats" href="/docs/components/stats" description="Key numbers side by side, and a live countdown." />
 </Cards>
 
 ## Rendered HTML
