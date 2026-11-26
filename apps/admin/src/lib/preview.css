@@ -239,3 +239,46 @@ pre code > .line[data-diff="remove"]::after { content: "-"; color: #dc2626; }
   .fd-api-method[data-method="patch"] { color: #fdba74; }
   .fd-api-method[data-method="delete"] { color: #fca5a5; }
 }
+
+/* Badges, placeholders, stats and progress bars. The preview shows a
+   countdown's date; the docs site turns it into the time left. */
+.fd-badge {
+  --c: var(--muted);
+  display: inline-flex;
+  padding: 0.05rem 0.55rem;
+  border-radius: 999px;
+  background: color-mix(in srgb, var(--c) 14%, transparent);
+  color: var(--c);
+  font-size: 0.78rem;
+  font-weight: 600;
+  white-space: nowrap;
+}
+.fd-badge[data-type='success'] { --c: var(--ok); }
+.fd-badge[data-type='info'] { --c: var(--accent); }
+.fd-badge[data-type='warn'] { --c: var(--warn); }
+.fd-badge[data-type='error'] { --c: var(--danger); }
+.fd-badge[data-type='idea'] { --c: #a855f7; }
+.fd-placeholder { padding: 0 0.3rem; border-radius: 4px; background: color-mix(in srgb, var(--accent) 12%, transparent); color: var(--accent); }
+.fd-placeholder::before { content: '['; opacity: 0.6; }
+.fd-placeholder::after { content: ']'; opacity: 0.6; }
+.fd-stats { --c: var(--accent); display: grid; grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr)); gap: 0.75rem; margin: 1.2em 0; }
+.fd-stats[data-type] { padding: 0.8rem 1rem; border: 1px solid color-mix(in srgb, var(--c) 45%, var(--border)); border-radius: var(--radius); background: color-mix(in srgb, var(--c) 8%, var(--surface)); }
+.fd-stats[data-type='success'] { --c: var(--ok); }
+.fd-stats[data-type='warn'] { --c: var(--warn); }
+.fd-stats[data-type='error'] { --c: var(--danger); }
+.fd-stats:not([data-type]) .fd-stat { padding: 0.8rem 1rem; border: 1px solid var(--border); border-radius: var(--radius); background: var(--surface); }
+.fd-stat-label { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.fd-stat-value { font-size: 1.25rem; font-weight: 600; }
+.fd-stat-value > * { margin: 0; }
+.fd-progress { --c: var(--accent); margin: 1.2em 0; }
+.fd-progress[data-type='success'] { --c: var(--ok); }
+.fd-progress[data-type='warn'] { --c: var(--warn); }
+.fd-progress[data-type='error'] { --c: var(--danger); }
+.fd-progress-head { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.25rem 1rem; margin-bottom: 0.4rem; font-size: 0.9rem; }
+.fd-progress-label { font-weight: 600; }
+.fd-progress-value { color: var(--muted); }
+.fd-progress-bar { height: 0.75rem; border: 1px solid var(--border); border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+.fd-progress-fill { height: 100%; background: var(--c); border-radius: 999px; }
+.fd-progress-ticks { display: flex; justify-content: space-between; margin-top: 0.3rem; font-family: var(--mono); font-size: 0.7rem; color: var(--muted); }
+.fd-progress-caption { margin-top: 0.4rem; font-size: 0.85rem; color: var(--muted); }
+.fd-progress-caption > * { margin: 0; }
